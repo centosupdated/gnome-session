@@ -11,16 +11,24 @@
 Summary: GNOME session manager
 Name: gnome-session
 Version: 3.8.4
-Release: 2%{?dist}
+Release: 11%{?dist}
 URL: http://www.gnome.org
 #VCS: git:git://git.gnome.org/gnome-session
 Source0: http://download.gnome.org/sources/gnome-session/3.8/%{name}-%{version}.tar.xz
 
 # Blacklist NV30: https://bugzilla.redhat.com/show_bug.cgi?id=745202
 Patch1: gnome-session-3.3.92-nv30.patch
-Patch2: 0001-main-Set-XDG_MENU_PREFIX.patch
 Patch3: gnome-session-3.6.2-swrast.patch
 Patch4: 0001-Fix-a-possible-crash-in-the-presence-interface.patch
+Patch5: 0001-fail-whale-dialog-Implement-hfw-size-requests.patch
+Patch6: translations.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1031182
+# https://bugzilla.redhat.com/show_bug.cgi?id=1031188
+Patch7: custom-sessions.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1036038
+Patch8: 0001-gsm-manager-Don-t-abort-when-all-clients-exit.patch
 
 License: GPLv2+
 Group: User Interface/Desktops
@@ -33,6 +41,9 @@ Requires: gsettings-desktop-schemas >= 0.1.7
 
 # pull in dbus-x11, see bug 209924
 Requires: dbus-x11
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1072801
+Requires: mesa-dri-drivers
 
 BuildRequires: gtk3-devel >= 2.99.0
 BuildRequires: dbus-glib-devel
@@ -78,12 +89,24 @@ Requires: gnome-session = %{version}-%{release}
 %description xsession
 Desktop file to add GNOME to display manager session menu.
 
+%package custom-session
+Summary: A facility to select and store saved sessions
+Group: User Interface/Desktop
+Requires: gnome-session = %{version}-%{release}
+
+%description custom-session
+Installs a 'Custom' entry in the display manager session menu that
+lets the user manage multiple saved sessions.
+
 %prep
 %setup -q
 %patch1 -p1 -b .nv30
-%patch2 -p1 -b .set-xdg-menu-prefix
 %patch3 -p1 -b .swrast
 %patch4 -p1 -b .dfuzz
+%patch5 -p1 -b .fix-fail-whale-position
+%patch6 -p2 -b .translations
+%patch7 -p1 -b .custom-sessions
+%patch8 -p1 -b .dont-abort-when-all-clients-exit
 
 echo "ACLOCAL_AMFLAGS = -I m4" >> Makefile.am
 
@@ -129,6 +152,14 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %files xsession
 %{_datadir}/xsessions/*
 
+%files custom-session
+%defattr(-,root,root)
+%{_datadir}/xsessions/gnome-custom-session.desktop
+%{_bindir}/gnome-session-selector
+%{_bindir}/gnome-session-custom-session
+%{_datadir}/gnome-session/session-selector.ui
+%doc %{_mandir}/man*/gnome-session-selector*
+
 %files -f %{po_package}.lang
 %doc %dir %{_datadir}/doc/%{name}-%{version}
 %doc %{_datadir}/doc/%{name}-%{version}/AUTHORS
@@ -154,6 +185,43 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_datadir}/glib-2.0/schemas/org.gnome.SessionManager.gschema.xml
 
 %changelog
+* Mon Mar 10 2014 Ray Strode <rstrode@redhat.com> 3.8.4-11
+- Require mesa-dri-drivers be installed so software GL is
+  available.
+  Resolves: #1072801
+
+* Wed Jan 29 2014 Ray Strode <rstrode@redhat.com> 3.8.4-10
+- more translation updates
+  Resolves: #1054583
+
+* Wed Jan 29 2014 Ray Strode <rstrode@redhat.com> 3.8.4-9
+- Fix crash when all clients exit
+  Resolves: #1036038
+
+* Tue Jan 28 2014 Ray Strode <rstrode@redhat.com> 3.8.4-8
+- Fix crasher in session selector if ~/.config/gnome-session
+  doesn't exist
+  Related: #1031182
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 3.8.4-7
+- Mass rebuild 2014-01-24
+
+* Wed Jan 08 2014 Ray Strode <rstrode@redhat.com> 3.8.4-6
+- Add back custom session selector from RHEL 6
+  Resolves: #1031188
+  Resolves: #1031182
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 3.8.4-5
+- Mass rebuild 2013-12-27
+
+* Thu Dec 12 2013 Matthias Clasen <mclasen@redhat.com> - 3.8.4-4
+- Update translations
+- Resolves: #1030346
+
+* Wed Nov 27 2013 Florian Müllner <fmuellner@redhat.com> - 3.8.4-3
+- Fix mispositioned fail-whale dialog
+  Resolves: #1031117
+
 * Fri Nov  1 2013 Matthias Clasen <mclasen@redhat.com> - 3.8.4-2
 - Fix a possible crash in the presence interface
 - Resolves: #1022521
