@@ -3,32 +3,22 @@
 %define po_package gnome-session-3.0
 %define _default_patch_fuzz 2
 
-%if 0%{?fedora}
-%else
-%global with_session_selector 1
-%endif
-
 Summary: GNOME session manager
 Name: gnome-session
-Version: 3.8.4
-Release: 11%{?dist}
+Version: 3.14.0
+Release: 4%{?dist}
 URL: http://www.gnome.org
 #VCS: git:git://git.gnome.org/gnome-session
-Source0: http://download.gnome.org/sources/gnome-session/3.8/%{name}-%{version}.tar.xz
+Source0: http://download.gnome.org/sources/gnome-session/3.14/%{name}-%{version}.tar.xz
 
 # Blacklist NV30: https://bugzilla.redhat.com/show_bug.cgi?id=745202
 Patch1: gnome-session-3.3.92-nv30.patch
+Patch2: 0001-main-Set-XDG_MENU_PREFIX.patch
 Patch3: gnome-session-3.6.2-swrast.patch
-Patch4: 0001-Fix-a-possible-crash-in-the-presence-interface.patch
-Patch5: 0001-fail-whale-dialog-Implement-hfw-size-requests.patch
-Patch6: translations.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1031182
 # https://bugzilla.redhat.com/show_bug.cgi?id=1031188
 Patch7: custom-sessions.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1036038
-Patch8: 0001-gsm-manager-Don-t-abort-when-all-clients-exit.patch
 
 License: GPLv2+
 Group: User Interface/Desktops
@@ -101,12 +91,9 @@ lets the user manage multiple saved sessions.
 %prep
 %setup -q
 %patch1 -p1 -b .nv30
+%patch2 -p1 -b .set-xdg-menu-prefix
 %patch3 -p1 -b .swrast
-%patch4 -p1 -b .dfuzz
-%patch5 -p1 -b .fix-fail-whale-position
-%patch6 -p2 -b .translations
 %patch7 -p1 -b .custom-sessions
-%patch8 -p1 -b .dont-abort-when-all-clients-exit
 
 echo "ACLOCAL_AMFLAGS = -I m4" >> Makefile.am
 
@@ -114,10 +101,7 @@ autoreconf -i -f
 
 %build
 %configure --enable-docbook-docs                                \
-%if 0%{?with_session_selector}
            --enable-session-selector                            \
-%endif
-           --docdir=%{_datadir}/doc/%{name}-%{version}          \
            --enable-systemd
 make %{?_smp_mflags} V=1
 
@@ -125,11 +109,11 @@ make %{?_smp_mflags} V=1
 make install DESTDIR=$RPM_BUILD_ROOT INSTALL="install -p"
 
 desktop-file-install --vendor gnome --delete-original                   \
-  --dir $RPM_BUILD_ROOT%{_datadir}/applications           \
+  --dir $RPM_BUILD_ROOT%{_datadir}/applications                         \
   --add-only-show-in GNOME                                              \
   $RPM_BUILD_ROOT%{_datadir}/applications/*
 
-cp -p AUTHORS COPYING NEWS README $RPM_BUILD_ROOT%{_datadir}/doc/%{name}-%{version}
+rm -rf $RPM_BUILD_ROOT%{_datadir}/wayland-sessions
 
 %find_lang %{po_package}
 
@@ -153,7 +137,6 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_datadir}/xsessions/*
 
 %files custom-session
-%defattr(-,root,root)
 %{_datadir}/xsessions/gnome-custom-session.desktop
 %{_bindir}/gnome-session-selector
 %{_bindir}/gnome-session-custom-session
@@ -161,30 +144,33 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %doc %{_mandir}/man*/gnome-session-selector*
 
 %files -f %{po_package}.lang
-%doc %dir %{_datadir}/doc/%{name}-%{version}
-%doc %{_datadir}/doc/%{name}-%{version}/AUTHORS
-%doc %{_datadir}/doc/%{name}-%{version}/COPYING
-%doc %{_datadir}/doc/%{name}-%{version}/NEWS
-%doc %{_datadir}/doc/%{name}-%{version}/README
-%doc %dir %{_datadir}/doc/%{name}-%{version}/dbus
-%doc %{_datadir}/doc/%{name}-%{version}/dbus/*
+%doc AUTHORS COPYING NEWS README
 %doc %{_mandir}/man*/*
-%{_datadir}/applications/gnome-session-properties.desktop
-%dir %{_datadir}/gnome-session
-%dir %{_datadir}/gnome-session/sessions
-%{_datadir}/gnome-session/sessions/gnome.session
-%{_datadir}/gnome-session/sessions/gnome-dummy.session
 %{_bindir}/*
 %{_libexecdir}/gnome-session-check-accelerated
 %{_libexecdir}/gnome-session-check-accelerated-helper
 %{_libexecdir}/gnome-session-failed
-%{_datadir}/gnome-session/*
+%{_datadir}/applications/gnome-session-properties.desktop
+%{_datadir}/gnome-session/
+%{_datadir}/doc/gnome-session/dbus/gnome-session.html
 %{_datadir}/icons/hicolor/*/apps/session-properties.png
 %{_datadir}/icons/hicolor/scalable/apps/session-properties.svg
 %{_datadir}/GConf/gsettings/gnome-session.convert
 %{_datadir}/glib-2.0/schemas/org.gnome.SessionManager.gschema.xml
 
 %changelog
+* Fri Jul 03 2015 Ray Strode <rstrode@redhat.com> 3.14.0-4
+- Fix up custom sessions patch more
+  Resolves: #1091453
+
+* Wed May 13 2015 Ray Strode <rstrode@redhat.com> 3.14.0-3
+- Fix up custom sessions patch
+- Related: #1174597
+
+* Mon Mar 23 2015 Richard Hughes <rhughes@redhat.com> - 3.14.0-1
+- Update to 3.14.0
+- Resolves: #1174597
+
 * Mon Mar 10 2014 Ray Strode <rstrode@redhat.com> 3.8.4-11
 - Require mesa-dri-drivers be installed so software GL is
   available.
