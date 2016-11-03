@@ -6,7 +6,7 @@
 Summary: GNOME session manager
 Name: gnome-session
 Version: 3.14.0
-Release: 4%{?dist}
+Release: 5%{?dist}
 URL: http://www.gnome.org
 #VCS: git:git://git.gnome.org/gnome-session
 Source0: http://download.gnome.org/sources/gnome-session/3.14/%{name}-%{version}.tar.xz
@@ -19,6 +19,8 @@ Patch3: gnome-session-3.6.2-swrast.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1031182
 # https://bugzilla.redhat.com/show_bug.cgi?id=1031188
 Patch7: custom-sessions.patch
+
+Patch8: gnome-session-3.14.0-EL7.3_translations.patch
 
 License: GPLv2+
 Group: User Interface/Desktops
@@ -94,6 +96,7 @@ lets the user manage multiple saved sessions.
 %patch2 -p1 -b .set-xdg-menu-prefix
 %patch3 -p1 -b .swrast
 %patch7 -p1 -b .custom-sessions
+%patch8 -p1 -b .translations
 
 echo "ACLOCAL_AMFLAGS = -I m4" >> Makefile.am
 
@@ -159,6 +162,10 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_datadir}/glib-2.0/schemas/org.gnome.SessionManager.gschema.xml
 
 %changelog
+* Mon Apr  4 2016 Matthias Clasen <mclasen@redhat.com> 3.14.0-5
+- Update translations
+  Resolves: #1272374
+
 * Fri Jul 03 2015 Ray Strode <rstrode@redhat.com> 3.14.0-4
 - Fix up custom sessions patch more
   Resolves: #1091453
