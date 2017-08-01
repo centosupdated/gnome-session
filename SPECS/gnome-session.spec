@@ -1,26 +1,42 @@
 %global _changelog_trimtime %(date +%s -d "1 year ago")
 
 %define po_package gnome-session-3.0
-%define _default_patch_fuzz 2
 
 Summary: GNOME session manager
 Name: gnome-session
-Version: 3.14.0
-Release: 5%{?dist}
+Version: 3.22.3
+Release: 4%{?dist}
 URL: http://www.gnome.org
 #VCS: git:git://git.gnome.org/gnome-session
-Source0: http://download.gnome.org/sources/gnome-session/3.14/%{name}-%{version}.tar.xz
+Source0: http://download.gnome.org/sources/gnome-session/3.22/%{name}-%{version}.tar.xz
 
 # Blacklist NV30: https://bugzilla.redhat.com/show_bug.cgi?id=745202
-Patch1: gnome-session-3.3.92-nv30.patch
-Patch2: 0001-main-Set-XDG_MENU_PREFIX.patch
-Patch3: gnome-session-3.6.2-swrast.patch
+Patch00:gnome-session-3.3.92-nv30.patch
+Patch01: gnome-session-3.6.2-swrast.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1031182
 # https://bugzilla.redhat.com/show_bug.cgi?id=1031188
-Patch7: custom-sessions.patch
+Patch02: 0001-Revert-Remove-all-references-to-gnome-session-proper.patch
+Patch03: 0002-Revert-Remove-gnome-session-properties.patch
+Patch04: 0003-Revert-Rename-the-desktop-file-to-gnome-session-prop.patch
+Patch05: 0004-stop-using-gsm_util_get_current_desktop.patch
+Patch06: 0005-session-properties-get-out-of-Other.patch
+Patch07: 0006-session-properties-refresh-from-recent-glade.patch
+Patch08: 0007-manager-Don-t-clear-saved-session-if-autosaving-is-d.patch
+Patch09: 0008-Add-Remember-Currently-Running-Applications-button.patch
+Patch10: 0009-Revert-Allow-saved-session-to-be-a-symlink.patch
+Patch11: 0010-Allow-saved-session-directory-to-be-a-symlink.patch
+Patch12: 0011-Tie-session-selector-to-properties-dialog.patch
+Patch13: 0012-make-save-session-stall-until-it-finishes.patch
+Patch14: 0013-manager-save-session-type-in-session-dir.patch
+Patch15: 0014-session-selector-restore-saved-session-mode.patch
+Patch16: 0015-session-selector-refresh-from-recent-glade.patch
+Patch17: 0016-session-selector-add-toggle-for-classic-normal-selec.patch
+Patch18: 0017-session-selector-use-classic-mode-by-default.patch
+Patch19: 0018-manager-port-away-from-dbus-glib-to-GDBus.patch
+Patch20: 0019-capplet-fix-disable-check-items.patch
 
-Patch8: gnome-session-3.14.0-EL7.3_translations.patch
+Patch30: 0001-fail-whale-handle-X-server-dying-before-startup.patch
 
 License: GPLv2+
 Group: User Interface/Desktops
@@ -37,20 +53,28 @@ Requires: dbus-x11
 # https://bugzilla.redhat.com/show_bug.cgi?id=1072801
 Requires: mesa-dri-drivers
 
-BuildRequires: gtk3-devel >= 2.99.0
-BuildRequires: dbus-glib-devel
-BuildRequires: gnome-desktop3-devel
-BuildRequires: libnotify-devel >= 0.7.0
+BuildRequires: pkgconfig(egl)
+BuildRequires: pkgconfig(epoxy)
+BuildRequires: pkgconfig(gl)
+BuildRequires: pkgconfig(glesv2)
+BuildRequires: pkgconfig(gnome-desktop-3.0)
+BuildRequires: pkgconfig(gtk+-3.0)
+BuildRequires: pkgconfig(libsystemd)
+BuildRequires: pkgconfig(ice)
+BuildRequires: pkgconfig(json-glib-1.0)
+BuildRequires: pkgconfig(sm)
+BuildRequires: pkgconfig(x11)
+BuildRequires: pkgconfig(xau)
+BuildRequires: pkgconfig(xcomposite)
+BuildRequires: pkgconfig(xext)
+BuildRequires: pkgconfig(xrender)
+BuildRequires: pkgconfig(xtrans)
+BuildRequires: pkgconfig(xtst)
 BuildRequires: GConf2-devel
 BuildRequires: pango-devel
-BuildRequires: gnome-settings-daemon-devel
 BuildRequires: desktop-file-utils
-BuildRequires: libXau-devel
 BuildRequires: libXrandr-devel
-BuildRequires: xorg-x11-xtrans-devel
-BuildRequires: mesa-libGL-devel
 BuildRequires: librsvg2-devel
-BuildRequires: json-glib-devel
 
 # this is so the configure checks find /usr/bin/halt etc.
 BuildRequires: usermode
@@ -65,6 +89,7 @@ BuildRequires: upower-devel
 BuildRequires: gnome-common
 BuildRequires: systemd-devel
 BuildRequires: polkit-devel
+BuildRequires: git
 
 # an artificial requires to make sure we get dconf, for now
 Requires: dconf
@@ -84,19 +109,14 @@ Desktop file to add GNOME to display manager session menu.
 %package custom-session
 Summary: A facility to select and store saved sessions
 Group: User Interface/Desktop
-Requires: gnome-session = %{version}-%{release}
+Requires: %{name}%{?_isa} = %{version}-%{release}
 
 %description custom-session
 Installs a 'Custom' entry in the display manager session menu that
 lets the user manage multiple saved sessions.
 
 %prep
-%setup -q
-%patch1 -p1 -b .nv30
-%patch2 -p1 -b .set-xdg-menu-prefix
-%patch3 -p1 -b .swrast
-%patch7 -p1 -b .custom-sessions
-%patch8 -p1 -b .translations
+%autosetup -S git
 
 echo "ACLOCAL_AMFLAGS = -I m4" >> Makefile.am
 
@@ -109,14 +129,11 @@ autoreconf -i -f
 make %{?_smp_mflags} V=1
 
 %install
-make install DESTDIR=$RPM_BUILD_ROOT INSTALL="install -p"
 
-desktop-file-install --vendor gnome --delete-original                   \
-  --dir $RPM_BUILD_ROOT%{_datadir}/applications                         \
-  --add-only-show-in GNOME                                              \
-  $RPM_BUILD_ROOT%{_datadir}/applications/*
+%make_install
 
 rm -rf $RPM_BUILD_ROOT%{_datadir}/wayland-sessions
+rm -rf $RPM_BUILD_ROOT%{_datadir}/xsessions/gnome-xorg.desktop
 
 %find_lang %{po_package}
 
@@ -150,18 +167,41 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %doc AUTHORS COPYING NEWS README
 %doc %{_mandir}/man*/*
 %{_bindir}/*
+%{_libexecdir}/gnome-session-binary
 %{_libexecdir}/gnome-session-check-accelerated
-%{_libexecdir}/gnome-session-check-accelerated-helper
+%{_libexecdir}/gnome-session-check-accelerated-gl-helper
+%{_libexecdir}/gnome-session-check-accelerated-gles-helper
 %{_libexecdir}/gnome-session-failed
-%{_datadir}/applications/gnome-session-properties.desktop
+%{_datadir}/applications/session-properties.desktop
 %{_datadir}/gnome-session/
 %{_datadir}/doc/gnome-session/dbus/gnome-session.html
 %{_datadir}/icons/hicolor/*/apps/session-properties.png
+%{_datadir}/icons/hicolor/symbolic/apps/session-properties-symbolic.svg
 %{_datadir}/icons/hicolor/scalable/apps/session-properties.svg
 %{_datadir}/GConf/gsettings/gnome-session.convert
 %{_datadir}/glib-2.0/schemas/org.gnome.SessionManager.gschema.xml
 
 %changelog
+* Tue May 30 2017 Ray Strode <rstrode@redhat.com> - 3.22.3-4
+- fix crash in fail whale
+  Resolves: #1392970
+
+* Mon Mar 27 2017 Ray Strode <rstrode@redhat.com> - 3.22.3-3
+- Fix the ability to disable a service from session properties
+  Resolves: #1310975
+
+* Thu Mar 16 2017 Ray Strode <rstrode@redhat.com> - 3.22.3-2
+- Drop gnome-xorg.desktop
+  Related: #1386957
+
+* Wed Mar 08 2017 Ray Strode <rstrode@redhat.com> - 3.22.3-1
+- Rebase to 3.22.3
+  Resolves: #1386957
+
+* Mon Jun 27 2016 Ray Strode <rstrode@redhat.com> - 3.14.0-6
+- update ko and it translations
+  Related: #1272374
+
 * Mon Apr  4 2016 Matthias Clasen <mclasen@redhat.com> 3.14.0-5
 - Update translations
   Resolves: #1272374
