@@ -1,0 +1,27 @@
+[Desktop Entry]
+Name[de]=Standard (X11 Anzeige-Server) unter Xorg
+Name[es]=Estándar (servidor gráfico X11) en Xorg
+Name[fr]=Standard (serveur affichage X11) sur Xorg
+Name[it]=Standard (server grafico X11) su Xorg
+Name[ja]=Xorg 上でのスタンダード (X11 ディスプレイサーバー)
+Name[ko]=Xorg 스탠다드 (X11 디스플레이 서버)
+Name[pt_BR]=Padrão (servidor de exibição X11) no Xorg
+Name[ru]=Стандартный (дисплейный сервер X11) на Xorg
+Name[zh_CN]=Xorg 标准（X11 显示服务器）
+Name[zh_TW]=Xorg上的標準（X11顯示服務器）
+Name=Standard (X11 display server) on Xorg
+Comment[de]=Diese Sitzung meldet Sie bei GNOME an
+Comment[es]=Esta sesión accede a GNOME
+Comment[fr]=Cette session vous connecte dans GNOME
+Comment[it]=Questa sessione esegue l'accesso in GNOME
+Comment[ja]=このセッションで GNOME にログインします
+Comment[ko]=이 세션을 사용하면 그놈에 로그인합니다
+Comment[pt_BR]=Essa sessão o leva ao GNOME
+Comment[ru]=Этот сеанс позволяет вам войти в GNOME
+Comment[zh_CN]=此会话将您登录到 GNOME
+Comment[zh_TW]=這個工作階段讓您登入 GNOME
+Comment=This session logs you into GNOME
+Exec=gnome-session
+TryExec=gnome-session
+Type=Application
+DesktopNames=GNOME
