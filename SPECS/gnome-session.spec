@@ -9,7 +9,7 @@
 
 Name: gnome-session
 Version: 3.28.1
-Release: 6%{?dist}
+Release: 8%{?dist}
 Summary: GNOME session manager
 
 License: GPLv2+
@@ -63,6 +63,8 @@ Requires: gsettings-desktop-schemas >= 0.1.7
 Requires: dbus-x11
 
 Conflicts: gnome-settings-daemon < 3.27.90
+
+Patch0: 0001-gnome-session-don-t-validate-shell-before-using-it.patch
 
 %description
 gnome-session manages a GNOME desktop or GDM login session. It starts up
@@ -129,6 +131,14 @@ cp $RPM_SOURCE_DIR/gnome-xorg.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions/gnome
 %{_datadir}/glib-2.0/schemas/org.gnome.SessionManager.gschema.xml
 
 %changelog
+* Wed Nov 20 2019 Tomas Pelka <tpelka@redhat.com> - 3.28.1-8
+- rebuild and version bump to avoid future conflict with z-stream version
+  Resolves: #1745147
+
+* Tue Nov 19 2019 Ray Strode <rstrode@redhat.com> - 3.28.1-7
+- make /sbin/nologin fail on wayland
+  Resolves: #1745147
+
 * Mon Jan 14 2019 Ray Strode <rstrode@redhat.com> - 3.28.1-6
 - Update desktop file names
   Related: #1647713
