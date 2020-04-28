@@ -9,7 +9,7 @@
 
 Name: gnome-session
 Version: 3.28.1
-Release: 7%{?dist}
+Release: 8%{?dist}
 Summary: GNOME session manager
 
 License: GPLv2+
@@ -131,9 +131,13 @@ cp $RPM_SOURCE_DIR/gnome-xorg.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions/gnome
 %{_datadir}/glib-2.0/schemas/org.gnome.SessionManager.gschema.xml
 
 %changelog
+* Wed Nov 20 2019 Tomas Pelka <tpelka@redhat.com> - 3.28.1-8
+- rebuild and version bump to avoid future conflict with z-stream version
+  Resolves: #1745147
+
 * Tue Nov 19 2019 Ray Strode <rstrode@redhat.com> - 3.28.1-7
 - make /sbin/nologin fail on wayland
-  Resolves: #1752493
+  Resolves: #1745147
 
 * Mon Jan 14 2019 Ray Strode <rstrode@redhat.com> - 3.28.1-6
 - Update desktop file names
