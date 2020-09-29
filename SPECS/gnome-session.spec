@@ -6,7 +6,7 @@
 
 Name: gnome-session
 Version: 3.28.1
-Release: 7%{?dist}
+Release: 8%{?dist}
 Summary: GNOME session manager
 
 License: GPLv2+
@@ -50,6 +50,9 @@ Patch40: 0001-main-don-t-call-into-gdbus-before-setting-all-enviro.patch
 Patch50: fix-crash-on-no-dispay.patch
 
 Patch6001: 0001-gsm-util-avoid-groups-in-regexex.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1727227
+Patch70: 0001-main-only-log-check-accelerated-errors-when-debuggin.patch
 
 BuildRequires: meson
 BuildRequires: gcc
@@ -194,6 +197,10 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_datadir}/glib-2.0/schemas/org.gnome.SessionManager.gschema.xml
 
 %changelog
+* Wed May 06 2020 Ray Strode <rstrode@redhat.com> - 3.28.1-8
+- Silence accel check failures
+  Resolves: #1727227
+
 * Tue Mar 26 2019 Ray Strode <rstrode@redhat.com> - 3.28.1-7
 - Be more gentle on PCRE, to avoid crash
   Resolves: #1644663
