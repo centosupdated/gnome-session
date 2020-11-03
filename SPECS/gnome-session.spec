@@ -9,7 +9,7 @@
 
 Name: gnome-session
 Version: 3.28.1
-Release: 8%{?dist}
+Release: 10%{?dist}
 Summary: GNOME session manager
 
 License: GPLv2+
@@ -17,12 +17,21 @@ URL: http://www.gnome.org
 Source0: http://download.gnome.org/sources/gnome-session/3.28/%{name}-%{version}.tar.xz
 Source1: gnome.desktop
 Source2: gnome-xorg.desktop
+Source3: com.redhat.Kiosk.WindowManager.desktop
+Source4: com.redhat.Kiosk.Script.desktop
+Source5: com.redhat.Kiosk.desktop
+Source6: redhat-kiosk.session
+Source7: redhat-kiosk
+
+Patch0: 0001-gnome-session-don-t-validate-shell-before-using-it.patch
 
 # Blacklist NV30: https://bugzilla.redhat.com/show_bug.cgi?id=745202
 Patch1: gnome-session-3.3.92-nv30.patch
 Patch3: gnome-session-3.6.2-swrast.patch
 # https://bugzilla.gnome.org/show_bug.cgi?id=772421
 Patch4: 0001-check-accelerated-gles-Use-eglGetPlatformDisplay-EXT.patch
+
+Patch10001: 0001-session-selector-show-cursor-explicitly.patch
 
 BuildRequires: meson
 BuildRequires: gcc
@@ -64,8 +73,6 @@ Requires: dbus-x11
 
 Conflicts: gnome-settings-daemon < 3.27.90
 
-Patch0: 0001-gnome-session-don-t-validate-shell-before-using-it.patch
-
 %description
 gnome-session manages a GNOME desktop or GDM login session. It starts up
 the other core GNOME components and handles logout and saving the session.
@@ -84,6 +91,17 @@ Requires: xorg-x11-server-Xwayland%{?_isa}
 
 %description wayland-session
 Desktop file to add GNOME on wayland to display manager session menu.
+
+%package kiosk-session
+Summary: Desktop file for mutter based kiosk session
+Requires: %{name}%{?_isa} = %{version}-%{release}
+Requires: mutter
+Recommends: gedit
+Recommends: gnome-terminal
+Recommends: gnome-control-center
+
+%description kiosk-session
+Desktop file to add basic session used for setting up kiosk applications.
 
 %prep
 %autosetup -p1
@@ -105,6 +123,12 @@ cp $RPM_SOURCE_DIR/gnome.desktop $RPM_BUILD_ROOT%{_datadir}/wayland-sessions
 cp $RPM_SOURCE_DIR/gnome-xorg.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 cp $RPM_SOURCE_DIR/gnome-xorg.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions/gnome.desktop
 
+install -D $RPM_SOURCE_DIR/com.redhat.Kiosk.WindowManager.desktop -t $RPM_BUILD_ROOT/%{_datadir}/applications
+install -D $RPM_SOURCE_DIR/com.redhat.Kiosk.Script.desktop -t $RPM_BUILD_ROOT%{_datadir}/applications
+install -D $RPM_SOURCE_DIR/com.redhat.Kiosk.desktop -t $RPM_BUILD_ROOT%{_datadir}/xsessions
+install -D $RPM_SOURCE_DIR/redhat-kiosk.session -t $RPM_BUILD_ROOT%{_datadir}/gnome-session/sessions
+install -D $RPM_SOURCE_DIR/redhat-kiosk -t $RPM_BUILD_ROOT%{_bindir}
+
 %find_lang %{po_package}
 
 %ldconfig_scriptlets
@@ -114,6 +138,13 @@ cp $RPM_SOURCE_DIR/gnome-xorg.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions/gnome
 
 %files wayland-session
 %{_datadir}/wayland-sessions/*
+
+%files kiosk-session
+%{_datadir}/applications/com.redhat.Kiosk.WindowManager.desktop
+%{_datadir}/applications/com.redhat.Kiosk.Script.desktop
+%{_datadir}/xsessions/com.redhat.Kiosk.desktop
+%{_datadir}/gnome-session/sessions/redhat-kiosk.session
+%{_bindir}/redhat-kiosk
 
 %files -f %{po_package}.lang
 %doc AUTHORS NEWS README
@@ -131,6 +162,15 @@ cp $RPM_SOURCE_DIR/gnome-xorg.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions/gnome
 %{_datadir}/glib-2.0/schemas/org.gnome.SessionManager.gschema.xml
 
 %changelog
+* Mon Jun 29 2020 Ray Strode <rstrode@redhat.com> - 3.28.1-10
+- Show cursor explicitly from session selector
+  Resolves: #1624430
+
+* Tue May 19 2020 Ray Strode <rstrode@redhat.com> - 3.28.1-9
+- Add kiosk-session subpackage to help users set up RHEL for
+  kiosk/point-of-sale use.
+  Resolves: #1739556
+
 * Wed Nov 20 2019 Tomas Pelka <tpelka@redhat.com> - 3.28.1-8
 - rebuild and version bump to avoid future conflict with z-stream version
   Resolves: #1745147
