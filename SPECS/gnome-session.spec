@@ -9,7 +9,7 @@
 
 Name: gnome-session
 Version: 3.28.1
-Release: 9%{?dist}
+Release: 10%{?dist}
 Summary: GNOME session manager
 
 License: GPLv2+
@@ -23,11 +23,15 @@ Source5: com.redhat.Kiosk.desktop
 Source6: redhat-kiosk.session
 Source7: redhat-kiosk
 
+Patch0: 0001-gnome-session-don-t-validate-shell-before-using-it.patch
+
 # Blacklist NV30: https://bugzilla.redhat.com/show_bug.cgi?id=745202
 Patch1: gnome-session-3.3.92-nv30.patch
 Patch3: gnome-session-3.6.2-swrast.patch
 # https://bugzilla.gnome.org/show_bug.cgi?id=772421
 Patch4: 0001-check-accelerated-gles-Use-eglGetPlatformDisplay-EXT.patch
+
+Patch10001: 0001-session-selector-show-cursor-explicitly.patch
 
 BuildRequires: meson
 BuildRequires: gcc
@@ -68,8 +72,6 @@ Requires: gsettings-desktop-schemas >= 0.1.7
 Requires: dbus-x11
 
 Conflicts: gnome-settings-daemon < 3.27.90
-
-Patch0: 0001-gnome-session-don-t-validate-shell-before-using-it.patch
 
 %description
 gnome-session manages a GNOME desktop or GDM login session. It starts up
@@ -160,6 +162,10 @@ install -D $RPM_SOURCE_DIR/redhat-kiosk -t $RPM_BUILD_ROOT%{_bindir}
 %{_datadir}/glib-2.0/schemas/org.gnome.SessionManager.gschema.xml
 
 %changelog
+* Mon Jun 29 2020 Ray Strode <rstrode@redhat.com> - 3.28.1-10
+- Show cursor explicitly from session selector
+  Resolves: #1624430
+
 * Tue May 19 2020 Ray Strode <rstrode@redhat.com> - 3.28.1-9
 - Add kiosk-session subpackage to help users set up RHEL for
   kiosk/point-of-sale use.
