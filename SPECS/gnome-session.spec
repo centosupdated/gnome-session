@@ -9,7 +9,7 @@
 
 Name: gnome-session
 Version: 3.28.1
-Release: 10%{?dist}
+Release: 13%{?dist}
 Summary: GNOME session manager
 
 License: GPLv2+
@@ -22,6 +22,7 @@ Source4: com.redhat.Kiosk.Script.desktop
 Source5: com.redhat.Kiosk.desktop
 Source6: redhat-kiosk.session
 Source7: redhat-kiosk
+Source8: 20-redhat-kiosk.conf
 
 Patch0: 0001-gnome-session-don-t-validate-shell-before-using-it.patch
 
@@ -32,6 +33,10 @@ Patch3: gnome-session-3.6.2-swrast.patch
 Patch4: 0001-check-accelerated-gles-Use-eglGetPlatformDisplay-EXT.patch
 
 Patch10001: 0001-session-selector-show-cursor-explicitly.patch
+
+# Downstream patch to provide better grub integration
+# https://bugzilla.redhat.com/show_bug.cgi?id=1914925
+Patch20001: 0001-Fedora-Set-grub-boot-flags-on-shutdown-reboot.patch
 
 BuildRequires: meson
 BuildRequires: gcc
@@ -120,6 +125,7 @@ Desktop file to add basic session used for setting up kiosk applications.
 
 # Rename GNOME to Standard
 cp $RPM_SOURCE_DIR/gnome.desktop $RPM_BUILD_ROOT%{_datadir}/wayland-sessions
+cp $RPM_SOURCE_DIR/gnome.desktop $RPM_BUILD_ROOT%{_datadir}/wayland-sessions/gnome-wayland.desktop
 cp $RPM_SOURCE_DIR/gnome-xorg.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 cp $RPM_SOURCE_DIR/gnome-xorg.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions/gnome.desktop
 
@@ -128,6 +134,7 @@ install -D $RPM_SOURCE_DIR/com.redhat.Kiosk.Script.desktop -t $RPM_BUILD_ROOT%{_
 install -D $RPM_SOURCE_DIR/com.redhat.Kiosk.desktop -t $RPM_BUILD_ROOT%{_datadir}/xsessions
 install -D $RPM_SOURCE_DIR/redhat-kiosk.session -t $RPM_BUILD_ROOT%{_datadir}/gnome-session/sessions
 install -D $RPM_SOURCE_DIR/redhat-kiosk -t $RPM_BUILD_ROOT%{_bindir}
+install -D $RPM_SOURCE_DIR/20-redhat-kiosk.conf -t $RPM_BUILD_ROOT%{_datadir}/X11/xorg.conf.d
 
 %find_lang %{po_package}
 
@@ -135,6 +142,7 @@ install -D $RPM_SOURCE_DIR/redhat-kiosk -t $RPM_BUILD_ROOT%{_bindir}
 
 %files xsession
 %{_datadir}/xsessions/*
+%exclude %{_datadir}/xsessions/com.redhat.Kiosk.desktop
 
 %files wayland-session
 %{_datadir}/wayland-sessions/*
@@ -144,6 +152,7 @@ install -D $RPM_SOURCE_DIR/redhat-kiosk -t $RPM_BUILD_ROOT%{_bindir}
 %{_datadir}/applications/com.redhat.Kiosk.Script.desktop
 %{_datadir}/xsessions/com.redhat.Kiosk.desktop
 %{_datadir}/gnome-session/sessions/redhat-kiosk.session
+%{_datadir}/X11/xorg.conf.d/20-redhat-kiosk.conf
 %{_bindir}/redhat-kiosk
 
 %files -f %{po_package}.lang
@@ -162,6 +171,21 @@ install -D $RPM_SOURCE_DIR/redhat-kiosk -t $RPM_BUILD_ROOT%{_bindir}
 %{_datadir}/glib-2.0/schemas/org.gnome.SessionManager.gschema.xml
 
 %changelog
+* Mon Jul 26 2021 Ray Strode <rstrode@redhat.com> - 3.28.1-13
+- Add patch to tell grub boot was successful when user is
+  able to explicitly request shutdown/reboot.
+  Resolves: #1914925
+
+* Tue Jul 20 2021 Ray Strode <rstrode@redhat.com> - 3.28.1-12
+- Introduce gnome-wayland session to allow users that use
+  Xorg on the login screen to try wayland for the user session.
+  Related: #1962211
+
+* Fri Jun 04 2021 Ray Strode <rstrode@redhat.com> - 3.28.1-11
+- Exclude kiosk-session from xsession subpackage
+- Disable VT switching when kiosk-session is installed
+  Related: #1955754
+
 * Mon Jun 29 2020 Ray Strode <rstrode@redhat.com> - 3.28.1-10
 - Show cursor explicitly from session selector
   Resolves: #1624430
