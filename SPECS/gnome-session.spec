@@ -9,7 +9,7 @@
 
 Name: gnome-session
 Version: 3.28.1
-Release: 10%{?dist}.1
+Release: 13%{?dist}
 Summary: GNOME session manager
 
 License: GPLv2+
@@ -33,6 +33,10 @@ Patch3: gnome-session-3.6.2-swrast.patch
 Patch4: 0001-check-accelerated-gles-Use-eglGetPlatformDisplay-EXT.patch
 
 Patch10001: 0001-session-selector-show-cursor-explicitly.patch
+
+# Downstream patch to provide better grub integration
+# https://bugzilla.redhat.com/show_bug.cgi?id=1914925
+Patch20001: 0001-Fedora-Set-grub-boot-flags-on-shutdown-reboot.patch
 
 BuildRequires: meson
 BuildRequires: gcc
@@ -121,6 +125,7 @@ Desktop file to add basic session used for setting up kiosk applications.
 
 # Rename GNOME to Standard
 cp $RPM_SOURCE_DIR/gnome.desktop $RPM_BUILD_ROOT%{_datadir}/wayland-sessions
+cp $RPM_SOURCE_DIR/gnome.desktop $RPM_BUILD_ROOT%{_datadir}/wayland-sessions/gnome-wayland.desktop
 cp $RPM_SOURCE_DIR/gnome-xorg.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 cp $RPM_SOURCE_DIR/gnome-xorg.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions/gnome.desktop
 
@@ -166,10 +171,20 @@ install -D $RPM_SOURCE_DIR/20-redhat-kiosk.conf -t $RPM_BUILD_ROOT%{_datadir}/X1
 %{_datadir}/glib-2.0/schemas/org.gnome.SessionManager.gschema.xml
 
 %changelog
-* Fri Jun 04 2021 Ray Strode <rstrode@redhat.com> - 3.28.1-10.1
+* Mon Jul 26 2021 Ray Strode <rstrode@redhat.com> - 3.28.1-13
+- Add patch to tell grub boot was successful when user is
+  able to explicitly request shutdown/reboot.
+  Resolves: #1914925
+
+* Tue Jul 20 2021 Ray Strode <rstrode@redhat.com> - 3.28.1-12
+- Introduce gnome-wayland session to allow users that use
+  Xorg on the login screen to try wayland for the user session.
+  Related: #1962211
+
+* Fri Jun 04 2021 Ray Strode <rstrode@redhat.com> - 3.28.1-11
 - Exclude kiosk-session from xsession subpackage
 - Disable VT switching when kiosk-session is installed
-  Related: #1959505
+  Related: #1955754
 
 * Mon Jun 29 2020 Ray Strode <rstrode@redhat.com> - 3.28.1-10
 - Show cursor explicitly from session selector
