@@ -9,7 +9,7 @@
 
 Name: gnome-session
 Version: 40.1.1
-Release: 4%{?dist}.1
+Release: 5%{?dist}
 Summary: GNOME session manager
 
 License: GPLv2+
@@ -19,15 +19,21 @@ Source1: gnome.desktop
 Source2: gnome-xorg.desktop
 
 # Blacklist NV30: https://bugzilla.redhat.com/show_bug.cgi?id=745202
-Patch1: gnome-session-3.3.92-nv30.patch
-Patch3: gnome-session-3.6.2-swrast.patch
+Patch10001: gnome-session-3.3.92-nv30.patch
+
+Patch20001: gnome-session-3.6.2-swrast.patch
+
 # https://bugzilla.gnome.org/show_bug.cgi?id=772421
-Patch4: 0001-check-accelerated-gles-Use-eglGetPlatformDisplay-EXT.patch
+Patch30001: 0001-check-accelerated-gles-Use-eglGetPlatformDisplay-EXT.patch
+
 # For https://fedoraproject.org/w/index.php?title=Changes/HiddenGrubMenu
 # This should go upstream once systemd has a generic interface for this
-Patch5: 0001-Fedora-Set-grub-boot-flags-on-shutdown-reboot.patch
+Patch40001: 0001-Fedora-Set-grub-boot-flags-on-shutdown-reboot.patch
+
 # subscription manager support
-Patch6: subscription-manager-support.patch
+Patch50001: subscription-manager-support.patch
+
+Patch60001: 0001-gnome-session-don-t-validate-shell-before-using-it.patch
 
 BuildRequires: meson
 BuildRequires: gcc
@@ -139,13 +145,13 @@ cp $RPM_SOURCE_DIR/gnome-xorg.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions/gnome
 %{_userunitdir}/gnome-launched-.scope.d/
 
 %changelog
-* Wed Sep 15 2021 Kalev Lember <klember@redhat.com> - 40.1.1-4.1
-- Rebuilt
-- Related: #2002166
+* Mon Oct 25 2021 Ray Strode <rstrode@redhat.com> - 40.1.1-5
+- Make users with nologin as their shell fail to login
+  Resolves: #2015519
 
 * Mon Sep 06 2021 Kalev Lember <klember@redhat.com> - 40.1.1-4
 - Forward port subscription manager support from RHEL 8
-- Resolves: #2002166
+- Resolves: #1937113
 
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 40.1.1-3
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
