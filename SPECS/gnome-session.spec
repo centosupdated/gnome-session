@@ -9,7 +9,7 @@
 
 Name: gnome-session
 Version: 40.1.1
-Release: 5%{?dist}
+Release: 6%{?dist}
 Summary: GNOME session manager
 
 License: GPLv2+
@@ -66,6 +66,8 @@ BuildRequires: /usr/bin/xsltproc
 Requires: dconf
 
 Requires: system-logos
+Recommends: system-backgrounds
+
 # Needed for gnome-settings-daemon
 Requires: control-center-filesystem
 
@@ -145,6 +147,10 @@ cp $RPM_SOURCE_DIR/gnome-xorg.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions/gnome
 %{_userunitdir}/gnome-launched-.scope.d/
 
 %changelog
+* Fri Dec  3 2021 Ray Strode <rstrode@redhat.com> - 40.1.1-6
+- Add weak req on system-backgrounds now that it's split from system-logos
+  Resolves: #2012244
+
 * Mon Oct 25 2021 Ray Strode <rstrode@redhat.com> - 40.1.1-5
 - Make users with nologin as their shell fail to login
   Resolves: #2015519
