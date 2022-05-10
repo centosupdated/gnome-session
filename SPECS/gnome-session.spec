@@ -9,7 +9,7 @@
 
 Name: gnome-session
 Version: 3.28.1
-Release: 13%{?dist}
+Release: 14%{?dist}
 Summary: GNOME session manager
 
 License: GPLv2+
@@ -37,6 +37,10 @@ Patch10001: 0001-session-selector-show-cursor-explicitly.patch
 # Downstream patch to provide better grub integration
 # https://bugzilla.redhat.com/show_bug.cgi?id=1914925
 Patch20001: 0001-Fedora-Set-grub-boot-flags-on-shutdown-reboot.patch
+
+# Make some debug spew only show up if debugging is enabled
+# https://bugzilla.redhat.com/show_bug.cgi?id=1877997
+Patch30001: 0001-main-only-log-check-accelerated-errors-when-debuggin.patch
 
 BuildRequires: meson
 BuildRequires: gcc
@@ -171,6 +175,10 @@ install -D $RPM_SOURCE_DIR/20-redhat-kiosk.conf -t $RPM_BUILD_ROOT%{_datadir}/X1
 %{_datadir}/glib-2.0/schemas/org.gnome.SessionManager.gschema.xml
 
 %changelog
+* Tue Dec 21 2021 Ray Strode <rstrode@redhat.com> - 3.28.1-14
+- Make some debug spew only show up if debugging is enabled
+  Resolves: #1877997
+
 * Mon Jul 26 2021 Ray Strode <rstrode@redhat.com> - 3.28.1-13
 - Add patch to tell grub boot was successful when user is
   able to explicitly request shutdown/reboot.
