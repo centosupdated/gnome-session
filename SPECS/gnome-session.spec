@@ -9,7 +9,7 @@
 
 Name: gnome-session
 Version: 40.1.1
-Release: 6%{?dist}
+Release: 7%{?dist}
 Summary: GNOME session manager
 
 License: GPLv2+
@@ -34,6 +34,10 @@ Patch40001: 0001-Fedora-Set-grub-boot-flags-on-shutdown-reboot.patch
 Patch50001: subscription-manager-support.patch
 
 Patch60001: 0001-gnome-session-don-t-validate-shell-before-using-it.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=2044212
+Patch70001: 0001-main-Lower-fallback-warning-when-running-in-GDM.patch
+Patch70002: 0002-main-Also-clear-error-when-running-under-GDM.patch
 
 BuildRequires: meson
 BuildRequires: gcc
@@ -147,6 +151,10 @@ cp $RPM_SOURCE_DIR/gnome-xorg.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions/gnome
 %{_userunitdir}/gnome-launched-.scope.d/
 
 %changelog
+* Tue Dec 13 2022 Ray Strode <rstrode@redhat.com> - 40.1.1-7
+- Demote expected log messages from warnings to debug level
+  Resolves: #2044212
+
 * Fri Dec  3 2021 Ray Strode <rstrode@redhat.com> - 40.1.1-6
 - Add weak req on system-backgrounds now that it's split from system-logos
   Resolves: #2012244
