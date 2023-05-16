@@ -9,7 +9,7 @@
 
 Name: gnome-session
 Version: 3.28.1
-Release: 14%{?dist}
+Release: 19%{?dist}
 Summary: GNOME session manager
 
 License: GPLv2+
@@ -17,12 +17,26 @@ URL: http://www.gnome.org
 Source0: http://download.gnome.org/sources/gnome-session/3.28/%{name}-%{version}.tar.xz
 Source1: gnome.desktop
 Source2: gnome-xorg.desktop
-Source3: com.redhat.Kiosk.WindowManager.desktop
-Source4: com.redhat.Kiosk.Script.desktop
-Source5: com.redhat.Kiosk.desktop
-Source6: redhat-kiosk.session
-Source7: redhat-kiosk
-Source8: 20-redhat-kiosk.conf
+
+Source3: com.redhat.Kiosk.Script.desktop
+
+Source4: com.redhat.Kiosk.desktop
+Source5: com.redhat.KioskWithKeyboard.desktop
+
+Source6: com.redhat.Kiosk.WindowManager.desktop
+Source7: com.redhat.KioskWithKeyboard.WindowManager.desktop
+Source8: redhat-kiosk.json
+
+Source9: redhat-kiosk.session
+Source10: redhat-kiosk-with-keyboard.session
+
+Source11: redhat-kiosk
+
+Source12: 20-redhat-kiosk.conf
+
+Source13: 50-redhat-kiosk.dconf
+Source14: 50-redhat-kiosk.dconf.locks
+Source15: redhat-kiosk.dconf.profile
 
 Patch0: 0001-gnome-session-don-t-validate-shell-before-using-it.patch
 
@@ -133,16 +147,35 @@ cp $RPM_SOURCE_DIR/gnome.desktop $RPM_BUILD_ROOT%{_datadir}/wayland-sessions/gno
 cp $RPM_SOURCE_DIR/gnome-xorg.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 cp $RPM_SOURCE_DIR/gnome-xorg.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions/gnome.desktop
 
-install -D $RPM_SOURCE_DIR/com.redhat.Kiosk.WindowManager.desktop -t $RPM_BUILD_ROOT/%{_datadir}/applications
 install -D $RPM_SOURCE_DIR/com.redhat.Kiosk.Script.desktop -t $RPM_BUILD_ROOT%{_datadir}/applications
+
+install -D $RPM_SOURCE_DIR/com.redhat.Kiosk.WindowManager.desktop -t $RPM_BUILD_ROOT/%{_datadir}/applications
+install -D $RPM_SOURCE_DIR/com.redhat.KioskWithKeyboard.WindowManager.desktop -t $RPM_BUILD_ROOT/%{_datadir}/applications
+
 install -D $RPM_SOURCE_DIR/com.redhat.Kiosk.desktop -t $RPM_BUILD_ROOT%{_datadir}/xsessions
+install -D $RPM_SOURCE_DIR/com.redhat.KioskWithKeyboard.desktop -t $RPM_BUILD_ROOT%{_datadir}/xsessions
+
+install -D $RPM_SOURCE_DIR/redhat-kiosk.json -t $RPM_BUILD_ROOT%{_datadir}/gnome-shell/modes
+
 install -D $RPM_SOURCE_DIR/redhat-kiosk.session -t $RPM_BUILD_ROOT%{_datadir}/gnome-session/sessions
+install -D $RPM_SOURCE_DIR/redhat-kiosk-with-keyboard.session -t $RPM_BUILD_ROOT%{_datadir}/gnome-session/sessions
+
 install -D $RPM_SOURCE_DIR/redhat-kiosk -t $RPM_BUILD_ROOT%{_bindir}
+
+install -D $RPM_SOURCE_DIR/20-redhat-kiosk.conf -t $RPM_BUILD_ROOT%{_datadir}/X11/xorg.conf.d
+
+install -D $RPM_SOURCE_DIR/50-redhat-kiosk.dconf $RPM_BUILD_ROOT%{_sysconfdir}/dconf/db/redhat-kiosk.d/50-redhat-kiosk
+install -D $RPM_SOURCE_DIR/50-redhat-kiosk.dconf.locks $RPM_BUILD_ROOT%{_sysconfdir}/dconf/db/redhat-kiosk.d/locks/50-redhat-kiosk
+install -D $RPM_SOURCE_DIR/redhat-kiosk.dconf.profile $RPM_BUILD_ROOT%{_sysconfdir}/dconf/profile/redhat-kiosk
+
 install -D $RPM_SOURCE_DIR/20-redhat-kiosk.conf -t $RPM_BUILD_ROOT%{_datadir}/X11/xorg.conf.d
 
 %find_lang %{po_package}
 
 %ldconfig_scriptlets
+
+%posttrans
+dconf update
 
 %files xsession
 %{_datadir}/xsessions/*
@@ -152,10 +185,17 @@ install -D $RPM_SOURCE_DIR/20-redhat-kiosk.conf -t $RPM_BUILD_ROOT%{_datadir}/X1
 %{_datadir}/wayland-sessions/*
 
 %files kiosk-session
-%{_datadir}/applications/com.redhat.Kiosk.WindowManager.desktop
+%{_sysconfdir}/dconf/db/redhat-kiosk.d/50-redhat-kiosk
+%{_sysconfdir}/dconf/db/redhat-kiosk.d/locks/50-redhat-kiosk
+%{_sysconfdir}/dconf/profile/redhat-kiosk
 %{_datadir}/applications/com.redhat.Kiosk.Script.desktop
+%{_datadir}/applications/com.redhat.Kiosk.WindowManager.desktop
+%{_datadir}/applications/com.redhat.KioskWithKeyboard.WindowManager.desktop
+%{_datadir}/gnome-shell/modes/redhat-kiosk.json
 %{_datadir}/xsessions/com.redhat.Kiosk.desktop
+%{_datadir}/xsessions/com.redhat.KioskWithKeyboard.desktop
 %{_datadir}/gnome-session/sessions/redhat-kiosk.session
+%{_datadir}/gnome-session/sessions/redhat-kiosk-with-keyboard.session
 %{_datadir}/X11/xorg.conf.d/20-redhat-kiosk.conf
 %{_bindir}/redhat-kiosk
 
@@ -175,6 +215,29 @@ install -D $RPM_SOURCE_DIR/20-redhat-kiosk.conf -t $RPM_BUILD_ROOT%{_datadir}/X1
 %{_datadir}/glib-2.0/schemas/org.gnome.SessionManager.gschema.xml
 
 %changelog
+* Tue Feb 28 2023 Ray Strode <rstrode@redhat.com> - 3.28.1-19
+- Another fix
+  Related: #2070976
+
+* Tue Feb 28 2023 Ray Strode <rstrode@redhat.com> - 3.28.1-18
+- Fix issue introduced in last build
+  Related: #2070976
+
+* Tue Feb 28 2023 Ray Strode <rstrode@redhat.com> - 3.28.1-17
+- Don't force kiosk profile for user in non-kiosk sessions
+  after the user has been used for a kiosk session once
+  Related: #2070976
+
+* Tue Feb 28 2023 Ray Strode <rstrode@redhat.com> - 3.28.1-16
+- Fix glitch where enabling on-screen keyboard requires initial
+  reboot
+  Related: #2070976
+
+* Mon Feb 27 2023 Ray Strode <rstrode@redhat.com> - 3.28.1-15
+- Add new shell based variant of kiosk mode that supports
+  on-screen keyboard
+  Resolves: #2070976
+
 * Tue Dec 21 2021 Ray Strode <rstrode@redhat.com> - 3.28.1-14
 - Make some debug spew only show up if debugging is enabled
   Resolves: #1877997
