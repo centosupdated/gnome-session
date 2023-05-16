@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Mutter
+Name=GNOME Shell Kiosk Mode
 Comment=Window manager
-Exec=env DCONF_PROFILE=redhat-kiosk /usr/bin/gnome-shell --mode=redhat-kiosk
+Exec=env DCONF_PROFILE=redhatkiosk /usr/bin/gnome-shell --mode=redhat-kiosk
 Categories=GNOME;GTK;Core;
 OnlyShowIn=GNOME;
 NoDisplay=true

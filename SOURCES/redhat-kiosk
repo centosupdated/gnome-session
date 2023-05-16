@@ -23,7 +23,7 @@ EOF
     touch ~/.config/gnome-initial-setup-done
 fi
 
-export DCONF_PROFILE=redhat-kiosk
+export DCONF_PROFILE=redhatkiosk
 systemctl --user import-environment DCONF_PROFILE
 
 exec ~/.local/bin/redhat-kiosk "$@"
